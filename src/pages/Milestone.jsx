@@ -19,6 +19,7 @@ const Milestone = () => {
   const [sort, setSort] = useState("");
   const [search, setSearch] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTopicId, setSelectedTopicId] = useState(null);
 
   const isSearching = searchQuery.trim() !== "";
   const isRTL = i18next.language === "ar";
@@ -30,13 +31,25 @@ const Milestone = () => {
     error: milestoneCategoryDataError,
   } = useFetchMilestoneCategory();
 
-  // ---- Normal list ----
+  // ---- Resolve active category id from its name ----
+  const activeCategoryObj = (milestoneCategoryData?.data || []).find(
+    (cat) => cat.name === activeCategory,
+  );
+  const activeCategoryId =
+    activeCategory === "all" ? null : (activeCategoryObj?.id ?? null);
+
+  // ---- Normal list (sends category_id, sort, topic_id) ----
   const {
     data: milestoneData,
     isLoading: milestoneDataLoading,
     error: milestoneDataError,
     isFetching: milestoneDataFetching,
-  } = useFetchMilestones(activeCategory, sort);
+  } = useFetchMilestones(
+    activeCategoryId,
+    sort,
+    selectedTopicId,
+    !milestoneCategoryDataLoading,
+  );
 
   // ---- Search ----
   const {
@@ -67,12 +80,14 @@ const Milestone = () => {
     setSort("");
     setSearch("");
     setSearchQuery("");
+    setSelectedTopicId(null);
   };
 
   const handleSetCategory = (cat) => {
     setSearch("");
     setSearchQuery("");
     setActiveCategory(cat);
+    setSelectedTopicId(null);
   };
 
   const handleSetSort = (s) => {
@@ -122,6 +137,8 @@ const Milestone = () => {
             setSearch={setSearch}
             onSearch={handleSearch}
             onReset={handleReset}
+            selectedTopicId={selectedTopicId}
+            setSelectedTopicId={setSelectedTopicId}
           />
 
           <div className="lg:col-span-9 col-span-full">

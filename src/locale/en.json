@@ -175,7 +175,9 @@
     "sortOldest": "Oldest first",
     "sortNewest": "Newest first",
     "reset": "Reset",
-    "noMilestones": "No content available for this milestone at the moment"
+    "noMilestones": "No content available for this milestone at the moment",
+    "noTopics": "No topics found",
+    "allTopics": "All Topics"
   },
   "Card": {
     "readMore": "Read more"
@@ -184,10 +186,13 @@
   "images": {
     "no_images": "No images in this category."
   },
-  "read_more":"Read More",
-  "read_less":"Read Less",
-  "Album":{
-    "back_to_albums":"Back to Albums",
-    "no_images":"No images in this album."
+  "read_more": "Read More",
+  "read_less": "Read Less",
+  "Album": {
+    "back_to_albums": "Back to Albums",
+    "no_images": "No images in this album."
+  },
+  "Common": {
+    "loading": "Loading..."
   }
 }

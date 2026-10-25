@@ -15,15 +15,19 @@ export const fetchMilestoneCategory = async () => {
  * - sort === "title_asc"  → GET /milestones?sort=title_asc
  * - both                 → GET /milestones?category=العراق&sort=title_asc
  */
-export const fetchMilestone = async (category, sort) => {
+export const fetchMilestone = async (categoryId, sort, topicId) => {
   const params = {};
 
-  if (category && category !== "all") {
-    params.category = category;
+  if (categoryId) {
+    params.category_id = categoryId;
   }
 
   if (sort) {
     params.sort = sort;
+  }
+
+  if (topicId) {
+    params.topic_id = topicId;
   }
 
   const response = await client.get(`/milestones`, { params });
@@ -33,5 +37,13 @@ export const fetchMilestoneSearch = async (search) => {
   const response = await client.get(`/milestones-search`, {
     params: { q: search },
   });
+  return response.data;
+};
+export const fetchMilestoneTopics = async (categoryId) => {
+  const params = {};
+  if (categoryId) {
+    params.category_id = categoryId;
+  }
+  const response = await client.get(`/milestone/topics`, { params });
   return response.data;
 };
