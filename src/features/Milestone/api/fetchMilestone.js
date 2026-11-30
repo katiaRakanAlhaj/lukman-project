@@ -7,6 +7,10 @@ export const fetchMilestoneCategory = async () => {
   const response = await client.get(`/milestone/category`);
   return response.data;
 };
+export const fetchMilestonePage= async () => {
+  const response = await client.get(`/milestones-page`);
+  return response.data;
+};
 
 /**
  * Fetch milestones.

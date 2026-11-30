@@ -5,6 +5,7 @@ import MilestoneGrid from "../features/Milestone/component/MilestoneGrid";
 import MilestoneSkeleton from "../features/Milestone/component/MilestoneSkeleton";
 import {
   useFetchMilestoneCategory,
+  useFetchMilestonePage,
   useFetchMilestones,
   useFetchMilestoneSearch,
 } from "../features/Milestone/hook/useFetchMilestone";
@@ -13,6 +14,7 @@ import Loader from "../component/loader/loader";
 import ScrollToTop from "../component/scrollToTop/ScrollToTop";
 import { HelmetProvider } from "react-helmet-async";
 import MetaHelmet from "../component/metaHelmet/metaHelmet";
+import MilestonesPage from "../features/Milestone/component/MilestonesPage";
 
 const Milestone = () => {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -31,7 +33,14 @@ const Milestone = () => {
     error: milestoneCategoryDataError,
   } = useFetchMilestoneCategory();
 
-  // ---- Resolve active category id from its name ----
+  // ---- Page description ----
+  const {
+    data: milestonePage,
+    isLoading: milestonePageLoading,
+    error: milestonePageError,
+  } = useFetchMilestonePage();
+
+  // ---- Resolve active category from its name ----
   const activeCategoryObj = (milestoneCategoryData?.data || []).find(
     (cat) => cat.name === activeCategory,
   );
@@ -65,12 +74,15 @@ const Milestone = () => {
     ? milestoneSearchFetching || milestoneSearchLoading
     : milestoneDataFetching || milestoneDataLoading;
 
-  // ---- Find active category description ----
-  const activeCategoryData = (milestoneCategoryData?.data || []).find(
-    (cat) => cat.name === activeCategory,
-  );
+  // ---- Active category description ----
   const showCategoryDescription =
-    !isSearching && activeCategory !== "all" && activeCategoryData?.description;
+    !isSearching && activeCategory !== "all" && activeCategoryObj?.description;
+
+  // ---- Page description (same row as the title, above the grid) ----
+  const showPageDescription =
+    !milestonePageLoading &&
+    !milestonePageError &&
+    milestonePage?.data?.description;
 
   // ---- Handlers ----
   const handleSearch = () => setSearchQuery(search.trim());
@@ -111,9 +123,6 @@ const Milestone = () => {
     return <ErrorMessageNetwork />;
   }
 
-  // Show skeleton while data is being fetched (filter / sort / search)
-  const showSkeleton = isFetching;
-
   return (
     <div>
       <ScrollToTop />
@@ -121,10 +130,22 @@ const Milestone = () => {
         <MetaHelmet title={"milestone"} description={"milestone"} />
       </HelmetProvider>
 
-      <div className="container4 mx-auto lg:mt-[5rem] mt-[2.5rem]">
-        <h1 className="text-[2rem] text-secondary font-bold">
-          {i18next.t("Milestone.milestone")}
-        </h1>
+      <div className="container4 mx-auto lg:mt-[5.5rem] mt-[2.5rem]">
+        {/* ---- Header row: title (3 cols) + description (9 cols), same columns as the grid below ---- */}
+        <div className="grid lg:grid-cols-12 grid-cols-1 gap-x-[2rem] gap-y-[1rem] lg:items-center">
+          <h1 className="lg:col-span-3 col-span-full text-[2rem] text-secondary font-bold">
+            {i18next.t("Milestone.milestone")}
+          </h1>
+
+          {showPageDescription && (
+            <div
+              className="lg:col-span-9 col-span-full"
+              dir={isRTL ? "rtl" : "ltr"}
+            >
+              <MilestonesPage milestonePage={milestonePage} />
+            </div>
+          )}
+        </div>
 
         <div className="grid lg:grid-cols-12 grid-cols-1 mt-[2rem] gap-x-[2rem] lg:gap-y-0 gap-y-[2rem]">
           <MilestoneCategory
@@ -142,7 +163,7 @@ const Milestone = () => {
           />
 
           <div className="lg:col-span-9 col-span-full">
-            {showSkeleton ? (
+            {isFetching ? (
               <MilestoneSkeleton
                 cardsCount={6}
                 showBanner={showCategoryDescription}
@@ -163,16 +184,17 @@ const Milestone = () => {
                   >
                     <div className="absolute w-[0.3rem] h-full bg-negative top-0 right-0" />
                     <h2 className="text-[1.5rem] font-bold text-secondary mb-[1rem]">
-                      {activeCategoryData.name}
+                      {activeCategoryObj.name}
                     </h2>
                     <div
                       className="text-lg text-[#666666] leading-relaxed"
                       dangerouslySetInnerHTML={{
-                        __html: activeCategoryData.description,
+                        __html: activeCategoryObj.description,
                       }}
                     />
                   </div>
                 )}
+
                 <MilestoneGrid
                   milestoneData={displayedData}
                   milestoneCategoryData={milestoneCategoryData}

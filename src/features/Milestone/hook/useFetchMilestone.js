@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import {fetchMilestoneSearch, fetchMilestone, fetchMilestoneCategory, fetchMilestoneTopics } from "../api/fetchMilestone";
+import {fetchMilestoneSearch, fetchMilestone, fetchMilestoneCategory, fetchMilestoneTopics, fetchMilestonePage } from "../api/fetchMilestone";
 
 export const useFetchMilestoneCategory = () => {
   return useQuery({
@@ -7,6 +7,13 @@ export const useFetchMilestoneCategory = () => {
     queryFn: fetchMilestoneCategory,
   });
 };
+export const useFetchMilestonePage= () => {
+  return useQuery({
+    queryKey: ["milestone-page"],
+    queryFn: fetchMilestonePage,
+  });
+};
+
 
 export const useFetchMilestones = (categoryId = null, sort = "", topicId = null, enabled = true) => {
   return useQuery({
