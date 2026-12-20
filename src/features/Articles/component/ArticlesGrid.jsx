@@ -29,6 +29,19 @@ const SearchIcon = ({ className }) => (
   </svg>
 );
 
+// Editor (TinyMCE) HTML -> plain text, so cards ignore the editor's styles and tags.
+// The result is re-escaped because ContentCard renders it as HTML.
+const toPlainText = (html) => {
+  const { body } = new DOMParser().parseFromString(html || "", "text/html");
+  body.querySelectorAll("style, script").forEach((el) => el.remove());
+  // Keep words from separate blocks apart
+  body
+    .querySelectorAll("p, div, li, br, td, th, h1, h2, h3, h4, h5, h6")
+    .forEach((el) => el.after(" "));
+  body.textContent = body.textContent.replace(/\s+/g, " ").trim();
+  return body.innerHTML;
+};
+
 const INITIAL_COUNT = 6;
 const LOAD_MORE_COUNT = 6;
 
@@ -267,7 +280,7 @@ const ArticlesGrid = ({
                     banner={article.banner}
                     title={article.title}
                     date={article.date}
-                    description={article.description}
+                    description={toPlainText(article.description)}
                   />
                 ))}
               </div>

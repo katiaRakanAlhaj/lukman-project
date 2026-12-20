@@ -125,10 +125,17 @@ const MilestoneGrid = ({
     }, 600);
   };
 
+  // Editor (TinyMCE) HTML -> plain text, so cards ignore the editor's styles and tags.
+  // The result is re-escaped because ContentCard renders it as HTML.
   const stripHtml = (html) => {
-    if (!html) return "";
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    return doc.body.textContent || "";
+    const { body } = new DOMParser().parseFromString(html || "", "text/html");
+    body.querySelectorAll("style, script").forEach((el) => el.remove());
+    // Keep words from separate blocks apart
+    body
+      .querySelectorAll("p, div, li, br, td, th, h1, h2, h3, h4, h5, h6")
+      .forEach((el) => el.after(" "));
+    body.textContent = body.textContent.replace(/\s+/g, " ").trim();
+    return body.innerHTML;
   };
 
   // ---- First-load / refetch skeleton (whole grid) ----
@@ -163,7 +170,7 @@ const MilestoneGrid = ({
               banner={item.banner}
               title={item.sub_title}
               date={item.date}
-              description={item.description}
+              description={stripHtml(item.description)}
               linkPrefix="/Milestone"
             />
           );
